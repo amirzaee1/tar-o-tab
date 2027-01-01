@@ -62,39 +62,19 @@ let nobat = Promise.resolve(); $$('.ba').forEach(el => {
 });
 
 /* ---------- فیلم: یک تپ، همان‌جا پخش ---------- */
-$$('.film .v').forEach(el => { const v = $('video', el), b = $('button', el); b.addEventListener('click', () => { $$('video').forEach(x => x !== v && x.pause()); b.hidden = true; v.controls = true; v.play().catch(() => { b.hidden = false }) }) });
+$$('.film .v').forEach(el => { const v = $('video', el), b = $('button', el); b.addEventListener('click', () => { $$('.film video').forEach(x => x !== v && x.pause()); b.hidden = true; v.controls = true; v.play().catch(() => { b.hidden = false }) }) });
 
 /* ---------- بیشتر ببین: هر بار چهار تای بعدی ---------- */
 $$('[data-bishtar]').forEach(b => b.addEventListener('click', () => { const l = $$('.nahan', b.parentElement); l.slice(0, 4).forEach(x => x.classList.remove('nahan')); if (l.length <= 4) b.remove(); Sound.ting(1, .4) }));
 
-/* ---------- سفر به داخلِ پوست: از روی سر به فرق، از فرق به داخل؛ بعد همان پوست چرب، خشک یا شوره‌دار می‌شود. برگشت هم از همان راه است ---------- */
-const axha = {}, axbiar = n => axha[n] ||= new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => { delete axha[n]; j() }; i.src = `img/${n}.webp` });
-class Ghavs {
-  /* noghte: جایی از عکسِ نزدیک که دوربین داخلش می‌رود. rah: جای دوربین روی بلوکِ پوست، [x، y، بزرگ‌نمایی] */
-  constructor(id, noghte, rah) { this.el = $(`#${id} .sar`); this.cv = $('canvas', this.el); this.cx = this.cv.getContext('2d'); this.id = id; this.no = noghte; this.rah = rah; this.k = 0; this.me = 0; this.hal = this.ghabl = 'salem'; this.m = 1; this.b = {} }
-  async biar(...l) { await Promise.all(l.map(async n => { this.b[n] = await axbiar(n) })) }
-  ax(n, x, y, z, a) { const i = this.b[n], d = this.S * z; if (!i || a <= 0) return; this.cx.globalAlpha = Math.min(1, a); this.cx.drawImage(i, this.S / 2 - x * d, this.S / 2 - y * d, d, d) }
-  keshid(k = this.k) {
-    this.k = k; const S = Math.round(this.el.clientWidth * Math.min(2, devicePixelRatio || 1)); if (!S) return; if (this.cv.width !== S) this.cv.width = this.cv.height = S; this.S = S;
-    const narm = u => (u = Math.min(1, Math.max(0, u)), u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2), Z = Math.log(15) * narm(k / .62), z = Math.exp(Z), g = 1 - 1 / z, [nx, ny] = this.no, v = (k - .5) / .12;
-    if (v < 1) { this.ax('zan/' + this.id, (.15 + .5 + (nx - .5) * g) / 1.3, (.15 + .5 + (ny - .5) * g) / 1.3, 1.3 * z, 1); this.ax('pust/fargh', .5, .47, .32 * z, (Z - .5) / .8) }
-    if (v > 0) { const r = this.rah, n = r.length - 1, u = narm((k - .55) / .45) * n, i = Math.min(n - 1, Math.floor(u)), q = u - i, c = j => r[i][j] + (r[i + 1][j] - r[i][j]) * q, zz = r[i][2] * (r[i + 1][2] / r[i][2]) ** q; if (this.m < 1) this.ax('pust/' + this.ghabl, c(0), c(1), zz, v); this.ax('pust/' + this.hal, c(0), c(1), zz, this.m < 1 ? this.m : v) }
-    this.el.classList.add('zende'); this.el.classList.toggle('rasid', k > .97);
-  }
-  async bere(be, ms) { const my = ++this.me, a = this.k; await rah(calm ? 1 : ms, q => my === this.me && this.keshid(a + (be - a) * q)); return my === this.me }
-  async boro() { const my = ++this.me; this.k = 0; this.hal = 'salem'; this.m = 1; this.el.classList.remove('zende', 'rasid'); try { await Promise.all([this.biar('zan/' + this.id, 'pust/fargh', 'pust/salem'), nap(calm ? 1 : 350)]) } catch { return } if (my === this.me && await this.bere(1, 4000)) { Sound.ting(2, .5); bebinSoal(this.id) } }
-  async akhar() { this.me++; this.k = 1; try { await this.biar('pust/salem') } catch { return } if (this.k === 1) this.keshid() }
-  async halat(h) { h = {hassas: 'khoshk', charb: 'charb', khoshk: 'khoshk', shoore: 'shoore'}[h] || 'salem'; if (this.id !== 'postesar' || h === this.hal) return; try { await this.biar('pust/' + h) } catch { return } this.ghabl = this.hal; this.hal = h; await rah(calm ? 1 : 800, q => { if (this.hal !== h) return; this.m = q; if (this.k === 1) this.keshid() }) }
-  async bargard() { if (this.k > .05) await this.bere(0, 900); this.el.classList.remove('zende', 'rasid') }
-}
-const ghavs = {postesar: new Ghavs('postesar', [.515, .46], [[.43, .285, 3.8], [.5, .5, 1]]), rostan: new Ghavs('rostan', [.43, .44], [[.47, .27, 3.8], [.47, .42, 3], [.42, .6, 2.1]])};
-near($('#naghshe'), () => setTimeout(() => ['pust/fargh', 'pust/salem'].forEach(n => axbiar(n).catch(() => {})), 2500));
+/* ---------- پوستِ سر همان حالتی می‌شود که انتخاب کرده؛ عکس‌ها هم‌قاب‌اند و نرم جای هم می‌آیند ---------- */
+const poost = (sec, h) => $$('.post', sec).forEach(i => i.classList.toggle('on', i.dataset.p === (h === 'hassas' ? 'khoshk' : h)));
 
 /* سؤال در گوشیِ کوچک پایین‌تر از دید است: اگر خودش هنوز کاری نکرده، صفحه آرام تا دو ردیفِ اولِ جواب‌ها می‌رود */
-async function bebinSoal(id) { const e = $('#' + id), b = $$('.kodoom button', e)[1]; if (!b) return; await nap(800); const y = jaye(b) + b.offsetHeight - innerHeight + 96; if (inja === id && !shologh && !e.dataset.hal && scrollY < 2 && y > 0) scrollTo({top: y, behavior: calm ? 'instant' : 'smooth'}) }
+async function bebinSoal(id) { const e = $('#' + id), b = $$('.kodoom button', e)[1]; if (!b) return; await nap(1800); const y = jaye(b) + b.offsetHeight - innerHeight + 96; if (inja === id && !shologh && !e.dataset.hal && scrollY < 2 && y > 50) scrollTo({top: y, behavior: calm ? 'instant' : 'smooth'}) }
 
 /* ---------- کدومش مالِ توئه؟ یک تپ، محصول‌های همان حالت. h خالی یعنی از نو بپرس ---------- */
-function entekhab(sec, h) { if (sec.classList.contains('yek')) return; if (h) sec.dataset.hal = h; else delete sec.dataset.hal; $$('.hal', sec).forEach(x => x.classList.toggle('on', x.dataset.h === h)); $$('.chips button', sec).forEach(b => b.setAttribute('aria-pressed', b.dataset.hal === h)); if (h) ghavs[sec.id]?.halat(h) }
+function entekhab(sec, h) { if (sec.classList.contains('yek')) return; if (h) sec.dataset.hal = h; else delete sec.dataset.hal; $$('.hal', sec).forEach(x => x.classList.toggle('on', x.dataset.h === h)); $$('.chips button', sec).forEach(b => b.setAttribute('aria-pressed', b.dataset.hal === h)); poost(sec, h) }
 document.addEventListener('click', e => { const b = e.target.closest('button[data-hal]'); if (!b) return; entekhab(b.closest('.bakhsh'), b.dataset.hal); Sound.ting(1, .6); scrollTo({top: 0, behavior: calm ? 'instant' : 'smooth'}); dispatchEvent(new Event('scroll')) });
 
 /* ---------- می‌خوام: لیست را برای کسی می‌فرستد که لینک را داده؛ گوشی نتوانست، کپی می‌شود ---------- */
@@ -105,18 +85,19 @@ document.addEventListener('click', async e => {
   try { await navigator.clipboard.writeText(text); p.textContent = 'لیستت کپی شد. حالا توی تلگرام، بله یا واتساپ بچسبون و بفرست.' } catch { p.style.whiteSpace = 'pre-line'; p.style.userSelect = p.style.webkitUserSelect = 'text'; p.textContent = text }
 });
 
-/* ---------- رفتن و برگشتن: از روی چهره با پروازِ دوربین، از جاهای دیگر با یک پرده‌ی نرم. دکمه‌ی برگشتِ خود گوشی هم همین کار را می‌کند ---------- */
+/* ---------- رفتن و برگشتن: از روی چهره با فیلمِ سفر (zan.js)، از جاهای دیگر با یک پرده‌ی نرم. دکمه‌ی برگشتِ خود گوشی هم همین کار را می‌کند ---------- */
 const parde = $('.parde'), naghshe = $('#naghshe'), raft = []; let inja = '', shologh = false;
-const neshan = id => { inja = id; Zan.khab(!!id); document.body.classList.toggle('dar', !!id); document.body.classList.toggle('darpak', id === 'pak'); $$('.bakhsh').forEach(b => b.classList.toggle('on', b.id === id)); $$('video').forEach(v => v.pause()); if (!id) Zan.andaze() };
+const neshan = id => { inja = id; Zan.khab(!!id); document.body.classList.toggle('dar', !!id); document.body.classList.toggle('darpak', id === 'pak'); $$('.bakhsh').forEach(b => b.classList.toggle('on', b.id === id)); $$('.film video').forEach(v => v.pause()); if (!id) Zan.andaze() };
 const boland = y => scrollTo({top: y, behavior: 'instant'}), jaye = e => e.getBoundingClientRect().top + scrollY;
 async function boroBe(v) {
-  if (shologh) return; shologh = true; const [jaa, m] = v.split(':'), [id, h] = jaa.split('/'), parvaz = !inja && id !== 'pak' && !m; Sound.ting(1, .6); raft.push({id: inja, y: scrollY, parvaz}); try { history.pushState({n: raft.length}, '') } catch {}
-  if (parvaz) { const a = scrollY, b = jaye(naghshe); await rah(Math.abs(a - b) > 2 && !calm ? 260 : 1, k => boland(a + (b - a) * k)); await Zan.parvaz(id, 1) } else { parde.classList.add('on'); await nap(calm ? 1 : 260) }
-  if (id === 'pak') soal(0); else entekhab($('#' + id), h); neshan(id); if (ghavs[id]) m ? ghavs[id].akhar() : ghavs[id].boro(); else if (!v.includes('/')) bebinSoal(id); const kart = m && $(`#${id} .hal.on [data-m="${m}"]`); boland(kart ? jaye(kart) - 70 : 0); dispatchEvent(new Event('scroll')); await nap(30); parde.classList.remove('on'); shologh = false;
+  if (shologh) return; shologh = true; const [jaa, m] = v.split(':'), [id, h] = jaa.split('/'), parvaz = !inja && id !== 'pak' && !m, sar = $(`#${id} .sar`); let film = false; Sound.ting(1, .6); raft.push({id: inja, y: scrollY, parvaz}); try { history.pushState({n: raft.length}, '') } catch {}
+  if (parvaz) { const a = scrollY, b = jaye(naghshe); await rah(Math.abs(a - b) > 2 && !calm ? 260 : 1, k => boland(a + (b - a) * k)); $$('.ja', naghshe).forEach(x => x.classList.toggle('in', x.dataset.ja === id)); naghshe.classList.add('parvaz'); $('img', sar).loading = 'eager'; film = await Zan.safar(id, 1) } if (!film) { parde.classList.add('on'); await nap(calm ? 1 : 260) }
+  if (id === 'pak') soal(0); else entekhab($('#' + id), h); neshan(id); sar?.classList.remove('rasid'); const kart = m && $(`#${id} .hal.on [data-m="${m}"]`); boland(kart ? jaye(kart) - 70 : 0); dispatchEvent(new Event('scroll')); if (film) { await Promise.race([$('img', sar).decode().catch(() => {}), nap(1500)]); await Zan.neshast(1); Sound.ting(2, .5) } else await nap(30);
+  parde.classList.remove('on'); naghshe.classList.remove('parvaz'); sar?.classList.add('rasid'); shologh = false; if (sar && !v.includes('/')) bebinSoal(id);
 }
 async function bargard() {
-  while (shologh) await nap(60); const k = raft.pop(); if (!k) return; shologh = true; const az = inja, y0 = scrollY, narm = k.parvaz && y0 < innerHeight * .8; if (narm && y0 > 1) await rah(calm ? 1 : 260, q => boland(y0 * (1 - q))); if (narm) await ghavs[az]?.bargard(); else { parde.classList.add('on'); await nap(calm ? 1 : 260) }
-  neshan(k.id); boland(k.parvaz ? jaye(naghshe) : k.y); dispatchEvent(new Event('scroll')); parde.classList.remove('on'); if (k.parvaz) await Zan.parvaz(az, 0); shologh = false;
+  while (shologh) await nap(60); const k = raft.pop(); if (!k) return; shologh = true; const az = inja, y0 = scrollY, narm = k.parvaz && y0 < innerHeight * .8; if (narm && y0 > 1) await rah(calm ? 1 : 260, q => boland(y0 * (1 - q))); const film = narm && await Zan.safar(az, 0); if (!film) { parde.classList.add('on'); await nap(calm ? 1 : 260) }
+  neshan(k.id); boland(k.parvaz ? jaye(naghshe) : k.y); dispatchEvent(new Event('scroll')); if (film) Zan.neshast(0); parde.classList.remove('on'); shologh = false;
 }
 addEventListener('popstate', () => raft.length && bargard()); try { if (history.state?.n) history.replaceState(null, '') } catch {}
 document.addEventListener('click', e => { const a = e.target.closest('[data-ja]'); if (a) return boroBe(a.dataset.ja); if (e.target.closest('[data-bargard]')) { const n = raft.length; if (history.state?.n) { history.back(); setTimeout(() => raft.length === n && !shologh && bargard(), 500) } else bargard() } });
